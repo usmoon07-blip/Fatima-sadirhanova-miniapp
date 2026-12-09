@@ -165,7 +165,7 @@ export default function Profile() {
       <p className="made-by">
         {t('madeBy').split('usmoai').map((part, i) => (i === 0 ? part : (
           <span key={part + i}>
-            <button type="button" className="made-by-link" onClick={() => openLink('https://t.me/usmoai')}>@usmoai<Send size={10} /></button>
+            <button type="button" className="made-by-pill" onClick={() => openLink('https://t.me/usmoai')} aria-label="usmoai — Telegram">usmo<b>ai</b></button>
             {part}
           </span>
         )))}

@@ -436,10 +436,11 @@ h1, h2, h3, h4, p { margin: 0; }
 .author-card .contact { background: var(--bg); }
 .contact span { display: flex; flex-direction: column; text-align: left; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
 .contact span small { font-size: 11px; color: var(--muted); font-weight: 700; }
-.made-by { text-align: center; color: var(--muted); font-size: 11.5px; margin: 26px 0 4px; }
-.made-by-link { display: inline-flex; align-items: center; gap: 2px; font-size: inherit; font-weight: 800; color: var(--mauve); text-decoration: underline; text-decoration-color: rgba(156, 95, 104, .45); text-underline-offset: 2px; padding: 0 1px; }
-.made-by-link svg { margin-left: 1px; }
-.made-by-link:active { color: var(--mauve-dark); }
+.made-by { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; color: #9A8F87; font-size: 13.5px; margin: 28px 0 6px; }
+.made-by > span { display: inline-flex; align-items: center; gap: 8px; }
+.made-by-pill { display: inline-flex; align-items: center; padding: 6px 16px; border-radius: 99px; background: linear-gradient(180deg, #2A1712, #140B08); border: 1px solid rgba(255, 140, 80, .55); box-shadow: 0 0 14px rgba(255, 120, 50, .35), inset 0 1px 0 rgba(255,255,255,.06); color: #FFFFFF; font-size: 15px; font-weight: 800; letter-spacing: -.2px; line-height: 1.2; }
+.made-by-pill b { color: #FF7A2E; font-weight: 800; }
+.made-by-pill:active { transform: scale(.96); }
 .btn-done { background: #E8F4EC !important; color: var(--green) !important; box-shadow: none !important; }
 .toast.err { background: var(--red); }
 
