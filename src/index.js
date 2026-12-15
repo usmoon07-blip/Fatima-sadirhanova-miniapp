@@ -114,7 +114,7 @@ app.use((req, res) => res.status(404).json({ message: 'Topilmadi' }));
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err.code === 'P2025') return res.status(404).json({ message: "Ma'lumot topilmadi" });
-  if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ message: 'Rasm hajmi 5 MB dan oshmasligi kerak' });
+  if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ message: 'Fayl juda katta. Kichikroq rasm tanlang' });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ message: "Noto'g'ri JSON" });
   const status = err.status || 500;
   if (status >= 500) console.error('❌ Server xatosi:', err);

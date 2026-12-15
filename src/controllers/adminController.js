@@ -95,10 +95,12 @@ const crud = (Model) => ({
 // Rasm yuklash — fayl bazaga yoziladi (bepul serverlarda disk qayta ishga tushganda o'chadi)
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  // Telefon galereyasidagi katta rasmlar ham o'tsin (Admin Panel ularni yuklashdan oldin o'zi kichraytiradi)
+  limits: { fileSize: 25 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) return cb(null, true);
-    const err = new Error('Faqat rasm (JPG, PNG, WEBP, GIF) yuklash mumkin');
+    // Har qanday rasm formati (JPG, PNG, WEBP, GIF, HEIC...). Ba'zi telefonlar turini ko'rsatmaydi — ularni ham qabul qilamiz.
+    if (/^image\//.test(file.mimetype) || !file.mimetype || file.mimetype === 'application/octet-stream') return cb(null, true);
+    const err = new Error('Bu fayl rasm emas. Galereyadan rasm tanlang');
     err.status = 400;
     return cb(err);
   },
