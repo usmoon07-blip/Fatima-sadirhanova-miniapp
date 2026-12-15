@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { mediaUrl } from '../lib/api';
 
-/** Rasm: yuklanguncha shimmer, xato bo'lsa chiroyli zaxira fon */
+/** Rasm: yuklanguncha shimmer, xato bo'lsa chiroyli zaxira fon.
+ *  Manzil o'zgarsa (masalan, serverdan yangi rasm kelsa) — qaytadan yuklanadi. */
 export default function Img({ src, alt = '', className = '', emoji = '🧁', eager = false }) {
   const [state, setState] = useState(src ? 'loading' : 'error');
+  useEffect(() => { setState(src ? 'loading' : 'error'); }, [src]);
   return (
     <div className={`img ${state} ${className}`}>
-      {state !== 'error' && (
+      {src && state !== 'error' && (
         <img
+          key={src}
           src={mediaUrl(src)}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
