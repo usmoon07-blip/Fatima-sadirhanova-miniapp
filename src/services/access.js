@@ -15,10 +15,15 @@ async function ensureAccess(user, course) {
     return course.accessLink ? { link: course.accessLink, used: false, legacy: true } : null;
   }
   let access = await findAccess(user.id, course.id);
-  if (access && access.channelId === course.channelId) {
-    return { link: access.usedAt ? null : access.inviteLink, used: Boolean(access.usedAt) };
+  if (access && access.channelId === course.channelId && access.usedAt) {
+    return { link: null, used: true };
   }
   if (!bot) throw new Error('Bot ishlamayapti');
+  // Hali ishlatilmagan eski havola bo'lsa — uni yopib, har safar yangi (ishlashi aniq) havola beramiz.
+  // Shunda eskirgan yoki bekor qilingan havola mijozga hech qachon tushmaydi.
+  if (access && !access.usedAt && access.inviteLink) {
+    await bot.api.revokeChatInviteLink(access.channelId, access.inviteLink).catch(() => {});
+  }
 
   const invite = await bot.api.createChatInviteLink(course.channelId, {
     name: `u${user.id}-c${course.id}`.slice(0, 32),
