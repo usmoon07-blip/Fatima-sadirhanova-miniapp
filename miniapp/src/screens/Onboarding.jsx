@@ -5,12 +5,11 @@ import { useStore } from '../store/StoreContext';
 import { LANGS } from '../lib/i18n';
 import { haptic } from '../lib/telegram';
 
-const img = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
-
+// Fatimaning o'z suratlari (bir xil o'lchamda: 820×1000) — miniapp/public/onboarding/
 const SLIDES = [
-  { image: img('1488477181946-6428a0291777'), emoji: '🍓', key: 'ob1' },
-  { image: img('1569864358642-9d1684040f43'), emoji: '🧁', key: 'ob2' },
-  { image: img('1606313564200-e75d5e30476c'), emoji: '🌸', key: 'ob3' },
+  { image: '/onboarding/1.jpg', emoji: '🍰', key: 'ob1' },
+  { image: '/onboarding/2.jpg', emoji: '🧁', key: 'ob2' },
+  { image: '/onboarding/3.jpg', emoji: '🍓', key: 'ob3' },
 ];
 
 export default function Onboarding({ onDone }) {
