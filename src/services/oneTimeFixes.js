@@ -1,0 +1,32 @@
+/* Bir martalik tuzatishlar: server ishga tushganda bajariladi, har biri Setting jadvalida belgilanadi
+   va qayta ishlamaydi (Admin Panelda keyin qilingan o'zgarishlar ustidan yozilmaydi). */
+const { prisma } = require('../database/connection');
+
+const FIXES = [
+  {
+    // Makaronterapiya kursining yangi yopiq kanal havolasi (eski kanal/havola o'rniga)
+    key: 'fix_macaron_link_v1',
+    async run() {
+      const r = await prisma.course.updateMany({
+        where: { title: 'Makaronterapiya' },
+        data: { accessLink: 'https://t.me/+iI2jX1bZuIRiNThi', channelId: null },
+      });
+      return `Makaronterapiya havolasi yangilandi (${r.count} ta kurs)`;
+    },
+  },
+];
+
+async function runOneTimeFixes() {
+  for (const fix of FIXES) {
+    try {
+      if (await prisma.setting.findUnique({ where: { key: fix.key } })) continue;
+      const msg = await fix.run();
+      await prisma.setting.create({ data: { key: fix.key, value: new Date().toISOString() } });
+      console.log(`✅ ${msg}`);
+    } catch (e) {
+      console.warn(`⚠️ Bir martalik tuzatish (${fix.key}) bajarilmadi:`, e.message);
+    }
+  }
+}
+
+module.exports = { runOneTimeFixes };

@@ -12,6 +12,7 @@ const clientRoutes = require('./routes/client.routes');
 const adminRoutes = require('./routes/admin.routes');
 const paymentRoutes = require('./routes/payment.routes');
 const Upload = require('./models/Upload');
+const { runOneTimeFixes } = require('./services/oneTimeFixes');
 
 // BOT_TOKEN hech qachon log'larga tushmasin
 const redact = (v) => (typeof v === 'string' ? v.replace(/bot\d+:[\w-]+/g, 'bot***').replace(/\d{6,}:[\w-]{30,}/g, '***') : v);
@@ -161,6 +162,7 @@ function keepAwake() {
 
 async function main() {
   await connectDatabase();
+  await runOneTimeFixes();
   const server = app.listen(config.port, () => {
     console.log(`🚀 API ishlayapti: port ${config.port}`);
   });
