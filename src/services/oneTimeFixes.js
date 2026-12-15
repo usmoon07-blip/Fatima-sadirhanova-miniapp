@@ -14,6 +14,19 @@ const FIXES = [
       return `Makaronterapiya havolasi yangilandi (${r.count} ta kurs)`;
     },
   },
+  {
+    // Botda ko'rinadigan kurslar: darsi tayyor 10 ta + Makaronterapiya. Qolganlari yashiriladi.
+    key: 'fix_visible_courses_v2',
+    async run() {
+      const visible = [
+        'Makaronterapiya', 'Lastochka klassik', 'Lastochka choco', 'Spartak', 'Muraveynik',
+        'Ptiche moloko klassik', 'Ptiche moloko choco', 'Snikers tort', 'Maxroviy', 'Napoleon', 'Medovik',
+      ];
+      const on = await prisma.course.updateMany({ where: { title: { in: visible } }, data: { isActive: true } });
+      const off = await prisma.course.updateMany({ where: { title: { notIn: visible }, isActive: true }, data: { isActive: false } });
+      return `Ko'rinadigan kurslar: ${on.count} ta ochiq, ${off.count} ta yashirildi`;
+    },
+  },
 ];
 
 async function runOneTimeFixes() {
