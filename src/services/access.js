@@ -25,10 +25,16 @@ async function ensureAccess(user, course) {
     await bot.api.revokeChatInviteLink(access.channelId, access.inviteLink).catch(() => {});
   }
 
-  const invite = await bot.api.createChatInviteLink(course.channelId, {
-    name: `u${user.id}-c${course.id}`.slice(0, 32),
-    creates_join_request: true,
-  });
+  const name = `u${user.id}-c${course.id}`.slice(0, 32);
+  let invite;
+  try {
+    // Asosiy usul: qo'shilish so'rovi — bot faqat havola egasini qabul qiladi, keyin havola yopiladi
+    invite = await bot.api.createChatInviteLink(course.channelId, { name, creates_join_request: true });
+  } catch (e) {
+    // Oddiy guruhlarda so'rov rejimi bo'lmasligi mumkin — unda 1 kishilik havola: bitta odam kirgach o'zi yopiladi
+    console.warn(`⚠️ So'rovli havola yaratilmadi (${course.channelId}), 1 kishilik havola beriladi:`, e.message);
+    invite = await bot.api.createChatInviteLink(course.channelId, { name, member_limit: 1 });
+  }
   if (access) {
     access = await prisma.courseAccess.update({
       where: { id: access.id },

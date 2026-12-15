@@ -267,7 +267,8 @@ const botController = {
   async myChatMember(ctx) {
     const upd = ctx.myChatMember;
     const chat = upd.chat;
-    if (chat.type !== 'channel' && chat.type !== 'supergroup') return;
+    // Kanal, superguruh va oddiy guruh — barchasida kurs uchun shaxsiy havola yaratish mumkin
+    if (!['channel', 'supergroup', 'group'].includes(chat.type)) return;
     const m = upd.new_chat_member;
     const isAdmin = m.status === 'administrator';
     const canInvite = isAdmin && Boolean(m.can_invite_users);
