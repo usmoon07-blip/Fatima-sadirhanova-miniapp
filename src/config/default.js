@@ -21,7 +21,8 @@ const config = {
   bot: {
     token: (process.env.BOT_TOKEN || '').trim(),
     /** Bot egasi (Telegram user ID) — yangi arizalar va cheklar shu odamga keladi */
-    ownerId: (process.env.OWNER_ID || '816069987').trim(),
+    // Bot egalari: bir nechtasi vergul bilan (masalan "816069987,8823567005"). Xabarlar hammasiga boradi.
+    ownerIds: String(process.env.OWNER_ID || '816069987,8823567005').split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean),
     webAppUrl: (process.env.WEBAPP_URL || '').trim().replace(/\/+$/, ''),
   },
 

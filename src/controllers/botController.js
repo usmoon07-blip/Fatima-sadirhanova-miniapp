@@ -15,7 +15,7 @@ const { t, loc, normalizeLang } = require('../utils/i18n');
 const LANG_BUTTONS = [['uz', "🇺🇿 O'zbekcha"], ['ru', '🇷🇺 Русский'], ['en', '🇬🇧 English']];
 
 const langOf = (user, from) => user?.language || normalizeLang(from?.language_code);
-const isOwner = (id) => Boolean(config.bot.ownerId) && String(id) === config.bot.ownerId;
+const isOwner = (id) => config.bot.ownerIds.includes(String(id));
 
 function appKeyboard(lang, withLangs = false) {
   const kb = new InlineKeyboard();
@@ -81,9 +81,9 @@ function welcomeKeyboard() {
 
 /** Bot egasiga xabar (egasi botga kamida bir marta /start bosgan bo'lishi kerak) */
 async function toOwner(text, extra = {}) {
-  if (!bot || !config.bot.ownerId) return;
-  await bot.api.sendMessage(config.bot.ownerId, text, { parse_mode: 'HTML', ...extra })
-    .catch((e) => console.warn('⚠️  Egaga xabar yuborilmadi (egasi botga /start bosganmi?):', e.message));
+  if (!bot || !config.bot.ownerIds.length) return;
+  await Promise.all(config.bot.ownerIds.map((id) => bot.api.sendMessage(id, text, { parse_mode: 'HTML', ...extra })
+    .catch((e) => console.warn(`⚠️  Egaga (${id}) xabar yuborilmadi (botga /start bosganmi?):`, e.message))));
 }
 
 function ownerOrderButtons(orderId) {
@@ -148,7 +148,7 @@ const botController = {
     }
     const user = await User.upsertFromTelegram(ctx.from);
     const lang = langOf(user, ctx.from);
-    if (!config.bot.ownerId) return ctx.reply(t(lang, 'supportSent'), { reply_markup: appKeyboard(lang) });
+    if (!config.bot.ownerIds.length) return ctx.reply(t(lang, 'supportSent'), { reply_markup: appKeyboard(lang) });
     const who = [fullName(user), user.username ? `@${user.username}` : '', user.phone || ''].filter(Boolean).join(' · ');
     await toOwner([
       '✉️ <b>Yangi savol</b>',
@@ -378,15 +378,12 @@ async function notifyReceiptReceived(order, imageBuffer) {
   const lang = langOf(user);
   await bot.api.sendMessage(order.user.telegramId, t(lang, 'receiptReceived', { id: order.id }));
 
-  if (!config.bot.ownerId) return;
+  if (!config.bot.ownerIds.length) return;
   const caption = `${ownerOrderText(order, "Chek keldi — ariza")}\n\nSummani tekshiring va tasdiqlang:`;
   const opts = { caption, parse_mode: 'HTML', reply_markup: ownerOrderButtons(order.id) };
-  try {
-    if (imageBuffer) await bot.api.sendPhoto(config.bot.ownerId, new InputFile(imageBuffer, 'chek.jpg'), opts);
-    else await toOwner(caption, { reply_markup: ownerOrderButtons(order.id) });
-  } catch (e) {
-    console.warn('⚠️  Egaga chek yuborilmadi (egasi botga /start bosganmi?):', e.message);
-  }
+  if (!imageBuffer) return toOwner(caption, { reply_markup: ownerOrderButtons(order.id) });
+  await Promise.all(config.bot.ownerIds.map((id) => bot.api.sendPhoto(id, new InputFile(imageBuffer, 'chek.jpg'), opts)
+    .catch((e) => console.warn(`⚠️  Egaga (${id}) chek yuborilmadi (botga /start bosganmi?):`, e.message))));
 }
 
 /** Ariza holati o'zgarganda mijozga xabar. To'landi — bir martalik havolalar */
