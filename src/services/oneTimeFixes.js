@@ -33,6 +33,24 @@ const FIXES = [
       return `Ko'rinadigan kurslar: ${on.count} ta ochiq, ${off.count} ta yashirildi`;
     },
   },
+  {
+    // Avval yuklangan iPhone (HEIC) rasmlarini JPG'ga aylantirish — Android'da ko'rinishi uchun
+    key: 'fix_heic_uploads_v1',
+    async run() {
+      const { normalizeImage, isHeic } = require('./imageConvert');
+      const rows = await prisma.upload.findMany({ select: { id: true, mimeType: true } });
+      let n = 0;
+      for (const r of rows) {
+        const full = await prisma.upload.findUnique({ where: { id: r.id } });
+        const buf = Buffer.from(full.data);
+        if (!isHeic(buf, full.mimeType)) continue;
+        const img = await normalizeImage(buf, full.mimeType);
+        await prisma.upload.update({ where: { id: r.id }, data: { data: img.data, mimeType: img.mimeType, size: img.data.length } });
+        n += 1;
+      }
+      return `${n} ta HEIC rasm JPG'ga aylantirildi`;
+    },
+  },
 ];
 
 async function runOneTimeFixes() {

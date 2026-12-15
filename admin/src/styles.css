@@ -78,7 +78,7 @@ tbody tr:hover { background: #FFFCFA; }
 td small { display: block; color: var(--muted); font-size: 12.5px; }
 td s { display: block; font-size: 12.5px; }
 td b { display: block; }
-.price-red { color: var(--red); }
+.price-red { color: var(--red); white-space: nowrap; }
 .nowrap { white-space: nowrap; }
 .actions { display: flex; align-items: center; gap: 6px; }
 .actions-cell { vertical-align: middle; width: 1%; }

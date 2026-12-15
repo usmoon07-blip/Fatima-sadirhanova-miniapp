@@ -1,4 +1,5 @@
 const multer = require('multer');
+const { normalizeImage } = require('../services/imageConvert');
 const { z } = require('zod');
 const config = require('../config/default');
 const Course = require('../models/Course');
@@ -207,7 +208,14 @@ const adminController = {
 
   async upload(req, res) {
     if (!req.file) return res.status(400).json({ message: 'Fayl tanlanmadi' });
-    const saved = await Upload.create({ mimeType: req.file.mimetype, data: req.file.buffer });
+    let img;
+    try {
+      img = await normalizeImage(req.file.buffer, req.file.mimetype);
+    } catch (e) {
+      console.warn('⚠️ Rasm aylantirilmadi:', e.message);
+      return res.status(400).json({ message: "Bu rasmni o'qib bo'lmadi. Boshqa rasm tanlang yoki skrinshot qilib yuklang" });
+    }
+    const saved = await Upload.create(img);
     return res.json({ url: `/uploads/${saved.id}` });
   },
 };
