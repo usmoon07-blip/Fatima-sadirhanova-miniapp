@@ -64,7 +64,11 @@ config.multicard = {
     tin: (process.env.OFD_TIN || '').trim(),
   },
 };
-config.multicard.enabled = Boolean(config.multicard.applicationId && config.multicard.secret && config.multicard.storeId);
+// To'lov usuli: hozircha qo'lda (karta raqamiga o'tkazma + chek, egasi tasdiqlaydi).
+// Multicard'ni yoqish uchun Render'da PAYMENTS_MODE=multicard qo'ying (kalitlar ham bo'lishi kerak).
+config.paymentsMode = (process.env.PAYMENTS_MODE || 'manual').trim().toLowerCase();
+config.multicard.enabled = config.paymentsMode === 'multicard'
+  && Boolean(config.multicard.applicationId && config.multicard.secret && config.multicard.storeId);
 
 config.webAppIsHttps = config.bot.webAppUrl.startsWith('https://');
 

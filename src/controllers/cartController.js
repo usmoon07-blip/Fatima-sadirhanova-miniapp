@@ -41,7 +41,7 @@ const cartController = {
 
   async config(req, res) {
     res.json({
-      payment: await Setting.payment(),
+      payment: { ...(await Setting.payment()), mode: config.multicard.enabled ? 'multicard' : 'manual' },
       shop: {
         name: config.shop.name,
         tagline: config.shop.tagline,

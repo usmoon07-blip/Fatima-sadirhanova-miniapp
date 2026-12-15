@@ -44,7 +44,7 @@ function Success({ order, onClose }) {
 
 export default function Cart() {
   const {
-    cartCourses, removeFromCart, clearCart, me, refreshMe, setTab, openCourse, t, loc, money,
+    cartCourses, removeFromCart, clearCart, me, refreshMe, setTab, openCourse, t, loc, money, config,
   } = useStore();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -158,7 +158,7 @@ export default function Cart() {
 
       <section className="summary">
         <div><span>{t('sumCourses')}</span><span>{money(subtotal)}</span></div>
-        <div className="pay-method"><span>{t('payMethod')}</span><span><CreditCard size={15} /> {t('byOnline')}</span></div>
+        <div className="pay-method"><span>{t('payMethod')}</span><span><CreditCard size={15} /> {config?.payment?.mode === 'multicard' ? t('byOnline') : t('byCard')}</span></div>
         <div className="total"><span>{t('total')}</span><span>{money(total)}</span></div>
       </section>
 

@@ -7,11 +7,17 @@ const FIXES = [
     // Makaronterapiya kursining yangi yopiq kanal havolasi (eski kanal/havola o'rniga)
     key: 'fix_macaron_link_v1',
     async run() {
+      // Bot shu kanalga admin qilingan bo'lsa — kanal bog'lanadi va har mijozga BIR MARTALIK havola beriladi.
+      // Aks holda shu (umumiy) havola yuboriladi; kanalni keyin Admin Panel → Kurslar'da tanlash mumkin.
+      const channel = await prisma.channel.findFirst({
+        where: { isActive: true, title: { contains: 'akaron', mode: 'insensitive' } },
+        orderBy: { updatedAt: 'desc' },
+      });
       const r = await prisma.course.updateMany({
         where: { title: 'Makaronterapiya' },
-        data: { accessLink: 'https://t.me/+iI2jX1bZuIRiNThi', channelId: null },
+        data: { accessLink: 'https://t.me/+iI2jX1bZuIRiNThi', channelId: channel ? channel.id : null },
       });
-      return `Makaronterapiya havolasi yangilandi (${r.count} ta kurs)`;
+      return `Makaronterapiya havolasi yangilandi (${r.count} ta kurs, kanal: ${channel ? channel.title : "bog'lanmagan"})`;
     },
   },
   {
