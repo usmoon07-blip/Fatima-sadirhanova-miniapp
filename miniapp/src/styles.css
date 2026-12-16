@@ -471,9 +471,6 @@ h1, h2, h3, h4, p { margin: 0; }
 .secure-note { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--muted); font-size: 12px; }
 .pay-done { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 16px; background: #E8F4EC; color: var(--green); }
 .pay-done p { color: var(--ink-soft); font-size: 13px; }
-.order-online { padding: 0 14px 14px; }
-.order-online .online-pay-card { display: none; }
-.order-online .btn-lg { height: 46px; font-size: 14.5px; }
 
 /* ============ Mashhur kurslar karuseli ============ */
 .popular { margin: 0 -16px; }

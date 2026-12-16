@@ -11,8 +11,7 @@ const User = require('../models/User');
 const Upload = require('../models/Upload');
 const Setting = require('../models/Setting');
 const { signAdminToken, safeEqual } = require('../middlewares/auth.middleware');
-const { changeOrderStatus, onOrderPaid } = require('./botController');
-const payments = require('../services/payments');
+const { changeOrderStatus } = require('./botController');
 const { prisma } = require('../database/connection');
 const Channel = require('../models/Channel');
 const { analytics } = require('../services/analytics');
@@ -144,34 +143,6 @@ const adminController = {
 
   async analytics(req, res) {
     res.json(await analytics(String(req.query.period || '30')));
-  },
-
-  /** Multicard: to'lovni server orqali qayta tekshirish */
-  async syncPayment(req, res) {
-    const p = await payments.latestPayment(req.id);
-    if (!p) return res.status(404).json({ message: "To'lov topilmadi" });
-    try {
-      await payments.syncPayment(p.id, { onPaid: onOrderPaid });
-    } catch (e) {
-      return res.status(502).json({ message: e.message });
-    }
-    return res.json(await Order.findById(req.id));
-  },
-
-  /** Multicard: pulni qaytarish (DELETE /payment/{uuid}) va arizani bekor qilish */
-  async refundPayment(req, res) {
-    try {
-      await payments.refund(req.id);
-    } catch (e) {
-      return res.status(e.status || 502).json({ message: e.message });
-    }
-    await changeOrderStatus(req.id, 'CANCELLED');
-    return res.json(await Order.findById(req.id));
-  },
-
-  async paymentLogs(req, res) {
-    const p = await prisma.payment.findMany({ where: { orderId: req.id }, include: { logs: { orderBy: { createdAt: 'asc' } } }, orderBy: { createdAt: 'asc' } });
-    res.json(p);
   },
 
   async channels(req, res) {

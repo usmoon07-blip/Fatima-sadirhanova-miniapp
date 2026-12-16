@@ -10,7 +10,6 @@ const { bot } = require('./core/bot');
 const { registerBotRoutes, setupBotUi, ALLOWED_UPDATES } = require('./routes/bot.routes');
 const clientRoutes = require('./routes/client.routes');
 const adminRoutes = require('./routes/admin.routes');
-const paymentRoutes = require('./routes/payment.routes');
 const Upload = require('./models/Upload');
 const { runOneTimeFixes } = require('./services/oneTimeFixes');
 
@@ -54,18 +53,10 @@ app.get('/api/health', (req, res) => res.json({
   bot: Boolean(bot),
   mode: useWebhook ? 'webhook' : 'polling',
   // Qaysi to'lov usuli faol (kalitlar ko'rsatilmaydi — faqat bor/yo'qligi)
-  payments: config.multicard.enabled ? 'multicard' : 'manual',
-  multicard: {
-    baseUrl: config.multicard.baseUrl,
-    applicationId: Boolean(config.multicard.applicationId),
-    secret: Boolean(config.multicard.secret),
-    storeId: Boolean(config.multicard.storeId),
-    callbackUrl: config.publicUrl ? `${config.publicUrl}/api/payments/multicard/callback` : null,
-  },
+  payments: 'manual',
   version: process.env.RENDER_GIT_COMMIT ? process.env.RENDER_GIT_COMMIT.slice(0, 7) : null,
   service: process.env.RENDER_SERVICE_ID || null,
 }));
-app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', clientRoutes);
 app.use('/api', (req, res) => res.status(404).json({ message: "Bunday yo'l topilmadi" }));
