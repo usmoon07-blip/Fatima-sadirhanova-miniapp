@@ -4,7 +4,7 @@ services:
     name: fatima-sadirhanova-api
     runtime: node
     region: frankfurt
-    plan: free
+    plan: starter   # pullik ($7/oy) — uxlamaydi, limitga tushmaydi. FREE ga qaytarmang!
     # NODE_ENV=production da npm dev-paketlarni o'tkazib yuboradi — shuning uchun --include=dev
     buildCommand: >-
       npm install --include=dev &&
