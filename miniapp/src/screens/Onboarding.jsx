@@ -13,7 +13,16 @@ const SLIDES = [
 ];
 
 export default function Onboarding({ onDone }) {
-  const { t, lang, setLang } = useStore();
+  const { t, lang, setLang, config } = useStore();
+  // Admin Panel → Onboarding'da o'zgartirilgan matn va suratlar (bo'sh joylar — standart)
+  const custom = Array.isArray(config?.onboarding) ? config.onboarding : [];
+  const pick = (obj) => (obj && (obj[lang] || obj.uz)) || '';
+  const slides = SLIDES.map((s, i) => ({
+    ...s,
+    image: custom[i]?.image || s.image,
+    title: pick(custom[i]?.title) || t(`${s.key}Title`),
+    text: pick(custom[i]?.text) || t(`${s.key}Text`),
+  }));
   const [index, setIndex] = useState(0);
   const trackRef = useRef(null);
 
@@ -31,7 +40,7 @@ export default function Onboarding({ onDone }) {
     }
   };
 
-  const last = index === SLIDES.length - 1;
+  const last = index === slides.length - 1;
 
   return (
     <div className="onboarding">
@@ -45,21 +54,21 @@ export default function Onboarding({ onDone }) {
       </div>
 
       <div className="ob-track" ref={trackRef} onScroll={onScroll}>
-        {SLIDES.map((s, i) => (
+        {slides.map((s, i) => (
           <section key={s.key} className={`ob-slide ${i === index ? 'active' : ''}`}>
             <div className="ob-visual">
               <span className="ob-glow" />
               <div className="ob-arch"><Img src={s.image} alt="" eager emoji={s.emoji} /></div>
             </div>
-            <h1 className="serif">{t(`${s.key}Title`)}</h1>
-            <p>{t(`${s.key}Text`)}</p>
+            <h1 className="serif">{s.title}</h1>
+            <p>{s.text}</p>
           </section>
         ))}
       </div>
 
       <div className="ob-bottom">
         <div className="dots">
-          {SLIDES.map((s, i) => (
+          {slides.map((s, i) => (
             <button key={s.key} type="button" className={i === index ? 'on' : ''} onClick={() => goTo(i)} aria-label={t('slide', { n: i + 1 })} />
           ))}
         </div>

@@ -29,6 +29,15 @@ const schemas = {
     paymentNote: z.string().trim().max(500).optional(),
     featureQuestions: z.enum(['on', 'off']).optional(),
     featureReviews: z.enum(['on', 'off']).optional(),
+    onboarding: z.string().max(20000).optional().refine((v) => {
+      if (!v) return true;
+      try {
+        const a = JSON.parse(v);
+        return Array.isArray(a) && a.length <= 5;
+      } catch {
+        return false;
+      }
+    }, "Onboarding ma'lumoti noto'g'ri"),
   }),
   course: z.object({
     title: z.string().trim().min(2, 'Kurs nomini kiriting').max(120),

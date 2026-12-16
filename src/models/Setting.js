@@ -9,6 +9,8 @@ const DEFAULTS = {
   // Mijoz imkoniyatlari (Admin Panel → Sozlamalar): 'on' / 'off'
   featureQuestions: () => (config.features.questions ? 'on' : 'off'),
   featureReviews: () => (config.features.reviews ? 'on' : 'off'),
+  // Onboarding (Admin Panel → Onboarding): JSON — [{ image, title: {uz,ru,en}, text: {uz,ru,en} }] × 3. Bo'sh — standart
+  onboarding: () => '',
 };
 
 const KEYS = Object.keys(DEFAULTS);
@@ -32,6 +34,17 @@ const Setting = {
       }));
     await prisma.$transaction(ops);
     return Setting.getAll();
+  },
+
+  /** Onboarding ekranlari (bo'sh bo'lsa — Mini App'dagi standart) */
+  async onboarding() {
+    const s = await Setting.getAll();
+    try {
+      const v = JSON.parse(s.onboarding || 'null');
+      return Array.isArray(v) ? v : null;
+    } catch {
+      return null;
+    }
   },
 
   /** Savol yuborish va izoh qoldirish yoqilganmi */

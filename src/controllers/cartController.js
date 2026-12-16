@@ -42,6 +42,7 @@ const cartController = {
     res.json({
       payment: { ...(await Setting.payment()), mode: 'manual' },
       features: await Setting.features(),
+      onboarding: await Setting.onboarding(),
       shop: {
         name: config.shop.name,
         tagline: config.shop.tagline,

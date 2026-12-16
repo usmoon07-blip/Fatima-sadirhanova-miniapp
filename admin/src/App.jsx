@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Award, BarChart3, Clapperboard, GraduationCap, LogOut, MessageSquareHeart, ReceiptText, Settings as SettingsIcon } from 'lucide-react';
+import { Award, BarChart3, Clapperboard, GalleryHorizontal, GraduationCap, LogOut, MessageSquareHeart, ReceiptText, Settings as SettingsIcon } from 'lucide-react';
 import NotchNav from './components/NotchNav';
 import InstallButton from './components/InstallButton';
 import InstallPrompt from './components/InstallPrompt';
@@ -10,6 +10,7 @@ import Orders from './pages/Orders';
 import CrudPage from './pages/CrudPage';
 import Reviews from './pages/Reviews';
 import Settings from './pages/Settings';
+import OnboardingEditor from './pages/OnboardingEditor';
 import { api, auth, money, setUnauthorizedHandler } from './api';
 
 const COURSE_FIELDS = [
@@ -95,6 +96,7 @@ const PAGES = [
   { id: 'results', label: 'Natijalar', short: 'Natija', Icon: Award },
   { id: 'reviews', label: 'Izohlar', short: 'Izoh', Icon: MessageSquareHeart },
   { id: 'stories', label: 'Stories', short: 'Story', Icon: Clapperboard },
+  { id: 'onboarding', label: 'Onboarding', short: 'Onboard', Icon: GalleryHorizontal },
   { id: 'settings', label: 'Sozlamalar', short: 'Sozlama', Icon: SettingsIcon },
 ];
 
@@ -174,6 +176,7 @@ export default function App() {
         )}
         {page === 'reviews' && <Reviews />}
         {page === 'settings' && <Settings />}
+        {page === 'onboarding' && <OnboardingEditor />}
         {page === 'stories' && (
           <CrudPage
             key="stories"

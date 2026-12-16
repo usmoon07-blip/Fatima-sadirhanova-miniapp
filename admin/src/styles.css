@@ -317,3 +317,12 @@ tr.fresh { animation: freshRow 2.5s ease-out 3; }
 .feature-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line, #f0e2dd); }
 .feature-row b { display: block; font-size: 15px; }
 .feature-row small { display: block; color: var(--muted, #8a7a7d); font-size: 13px; margin-top: 2px; line-height: 1.4; }
+
+.ob-lang { display: inline-flex; gap: 4px; background: var(--card, #fff); border: 1px solid var(--line, #f0e2dd); border-radius: 12px; padding: 4px; margin-bottom: 16px; }
+.ob-lang button { padding: 8px 14px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--muted, #8a7a7d); }
+.ob-lang button.on { background: var(--mauve, #9C5F68); color: #fff; }
+.ob-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.ob-edit-card h3 { margin-bottom: 8px; }
+.ob-edit-card .image-input { flex-direction: column; }
+.ob-edit-card .image-preview { width: 100%; aspect-ratio: 0.82; height: auto; border-radius: 120px 120px 16px 16px; }
+.ob-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 8px; }
