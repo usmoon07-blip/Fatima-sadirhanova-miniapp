@@ -28,6 +28,8 @@ const schemas = {
     cardNumber: z.string().trim().max(40).optional(),
     cardHolder: z.string().trim().max(80).optional(),
     paymentNote: z.string().trim().max(500).optional(),
+    featureQuestions: z.enum(['on', 'off']).optional(),
+    featureReviews: z.enum(['on', 'off']).optional(),
   }),
   course: z.object({
     title: z.string().trim().min(2, 'Kurs nomini kiriting').max(120),

@@ -148,7 +148,7 @@ const botController = {
     const user = await User.upsertFromTelegram(ctx.from);
     const lang = langOf(user, ctx.from);
     // Savol qabul qilish o'chirilgan: mijozni kursga yozilishga yo'naltiramiz
-    if (!config.features.questions) return ctx.reply(t(lang, 'onlyEnroll'), { reply_markup: appKeyboard(lang) });
+    if (!(await Setting.features()).questions) return ctx.reply(t(lang, 'onlyEnroll'), { reply_markup: appKeyboard(lang) });
     if (!config.bot.ownerIds.length) return ctx.reply(t(lang, 'supportSent'), { reply_markup: appKeyboard(lang) });
     const who = [fullName(user), user.username ? `@${user.username}` : '', user.phone || ''].filter(Boolean).join(' · ');
     await toOwner([
@@ -418,7 +418,7 @@ async function notifyOrderStatus(order) {
     }
     if (oneTime) lines.push('', t(lang, 'oneTimeNote'));
     if (!anyLink) lines.push('', t(lang, 'curatorWillSend'));
-    if (config.features.reviews) lines.push('', t(lang, 'leaveReview'));
+    if ((await Setting.features()).reviews) lines.push('', t(lang, 'leaveReview'));
     if (config.webAppIsHttps) kb.webApp('Mini App', config.bot.webAppUrl);
     await bot.api.sendMessage(chatId, lines.join('\n'), { parse_mode: 'HTML', reply_markup: kb });
   } else if (order.status === 'CANCELLED') {

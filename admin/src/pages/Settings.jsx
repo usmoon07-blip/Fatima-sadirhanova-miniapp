@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { CreditCard, Save } from 'lucide-react';
+import { CreditCard, MessageCircleQuestion, Save } from 'lucide-react';
+import Toggle from '../components/Toggle';
 import { api } from '../api';
 
 export default function Settings() {
@@ -8,10 +9,15 @@ export default function Settings() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [features, setFeatures] = useState({ featureQuestions: 'off', featureReviews: 'off' });
+  const [featMsg, setFeatMsg] = useState('');
 
   useEffect(() => {
     api.settings()
-      .then((s) => setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '' }))
+      .then((s) => {
+        setForm({ cardNumber: s.cardNumber || '', cardHolder: s.cardHolder || '', paymentNote: s.paymentNote || '' });
+        setFeatures({ featureQuestions: s.featureQuestions || 'off', featureReviews: s.featureReviews || 'off' });
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
@@ -38,6 +44,21 @@ export default function Settings() {
     }
   };
 
+  // Mijoz imkoniyatlari: tugma bosilishi bilan saqlanadi
+  const toggleFeature = (key) => async (on) => {
+    const value = on ? 'on' : 'off';
+    const prev = features[key];
+    setFeatures((f) => ({ ...f, [key]: value }));
+    setFeatMsg('');
+    try {
+      await api.saveSettings({ [key]: value });
+      setFeatMsg(on ? '✅ Yoqildi. Botda darhol ishlaydi.' : "✅ O'chirildi.");
+    } catch (err) {
+      setFeatures((f) => ({ ...f, [key]: prev }));
+      setFeatMsg(`❌ ${err.message}`);
+    }
+  };
+
   const preview = form.cardNumber.replace(/\D/g, '').replace(/(\d{4})(?=\d)/g, '$1 ');
 
   return (
@@ -45,7 +66,7 @@ export default function Settings() {
       <div className="page-head">
         <div>
           <h1>Sozlamalar</h1>
-          <p className="muted">To'lov faqat karta orqali. Mijoz shu kartaga pul o'tkazib, chek rasmini yuboradi.</p>
+          <p className="muted">To'lov kartasi va mijozlar uchun imkoniyatlar.</p>
         </div>
       </div>
 
@@ -69,6 +90,20 @@ export default function Settings() {
           <button type="submit" className="btn btn-primary" disabled={saving || loading}>
             <Save size={16} /> {saving ? 'Saqlanmoqda...' : 'Saqlash'}
           </button>
+        </div>
+
+        <div className="settings-card">
+          <h3><MessageCircleQuestion size={18} /> Mijoz imkoniyatlari</h3>
+          <p className="muted small-text">O'chirilgan bo'lsa, mijozlar faqat kursga ariza qoldiradi.</p>
+          <div className="feature-row">
+            <Toggle checked={features.featureQuestions === 'on'} onChange={toggleFeature('featureQuestions')} disabled={loading} />
+            <div><b>Botga savol yozish</b><small>Mijoz savoli sizga keladi, «Javob berish» (Reply) orqali javob qaytarasiz</small></div>
+          </div>
+          <div className="feature-row">
+            <Toggle checked={features.featureReviews === 'on'} onChange={toggleFeature('featureReviews')} disabled={loading} />
+            <div><b>Kursga izoh qoldirish</b><small>Mini App'da «Izoh qoldirish» tugmasi va o'quvchilar izohlari</small></div>
+          </div>
+          {featMsg && <div className={featMsg.startsWith('❌') ? 'error-box' : 'ok-box'}>{featMsg}</div>}
         </div>
 
         <div className="card-preview">

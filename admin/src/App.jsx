@@ -100,7 +100,7 @@ const PAGES = [
   { id: 'results', label: 'Natijalar', short: 'Natija', Icon: Award },
   { id: 'reviews', label: 'Izohlar', short: 'Izoh', Icon: MessageSquareHeart },
   { id: 'stories', label: 'Stories', short: 'Story', Icon: Clapperboard },
-  { id: 'settings', label: 'Sozlamalar (karta)', short: 'Karta', Icon: SettingsIcon },
+  { id: 'settings', label: 'Sozlamalar', short: 'Sozlama', Icon: SettingsIcon },
 ];
 
 export default function App() {

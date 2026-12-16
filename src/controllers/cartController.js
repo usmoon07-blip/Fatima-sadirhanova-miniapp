@@ -42,7 +42,7 @@ const cartController = {
   async config(req, res) {
     res.json({
       payment: { ...(await Setting.payment()), mode: config.multicard.enabled ? 'multicard' : 'manual' },
-      features: config.features,
+      features: await Setting.features(),
       shop: {
         name: config.shop.name,
         tagline: config.shop.tagline,
@@ -218,7 +218,7 @@ const cartController = {
   },
 
   async addReview(req, res) {
-    if (!config.features.reviews) return res.status(403).json({ message: "Izoh qoldirish hozircha o'chirilgan" });
+    if (!(await Setting.features()).reviews) return res.status(403).json({ message: "Izoh qoldirish hozircha o'chirilgan" });
     const { courseId, rating, text } = req.body;
     const { paid } = await Order.courseIdsByUser(req.user.id);
     if (!paid.includes(courseId)) {

@@ -6,6 +6,9 @@ const DEFAULTS = {
   cardNumber: () => config.shop.cardNumber,
   cardHolder: () => config.shop.cardHolder,
   paymentNote: () => '',
+  // Mijoz imkoniyatlari (Admin Panel → Sozlamalar): 'on' / 'off'
+  featureQuestions: () => (config.features.questions ? 'on' : 'off'),
+  featureReviews: () => (config.features.reviews ? 'on' : 'off'),
 };
 
 const KEYS = Object.keys(DEFAULTS);
@@ -29,6 +32,12 @@ const Setting = {
       }));
     await prisma.$transaction(ops);
     return Setting.getAll();
+  },
+
+  /** Savol yuborish va izoh qoldirish yoqilganmi */
+  async features() {
+    const s = await Setting.getAll();
+    return { questions: s.featureQuestions === 'on', reviews: s.featureReviews === 'on' };
   },
 
   /** Mijozga ko'rsatiladigan to'lov ma'lumotlari */

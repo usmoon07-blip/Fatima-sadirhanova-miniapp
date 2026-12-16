@@ -313,3 +313,7 @@ tr.fresh { animation: freshRow 2.5s ease-out 3; }
 .pay-actions .link.danger { color: var(--st-bad); }
 
 .thumb-empty { display: grid; place-items: center; font-size: 22px; }
+
+.feature-row { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line, #f0e2dd); }
+.feature-row b { display: block; font-size: 15px; }
+.feature-row small { display: block; color: var(--muted, #8a7a7d); font-size: 13px; margin-top: 2px; line-height: 1.4; }
