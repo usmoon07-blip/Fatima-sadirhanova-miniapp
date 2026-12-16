@@ -51,6 +51,28 @@ const FIXES = [
       return `${n} ta HEIC rasm JPG'ga aylantirildi`;
     },
   },
+  {
+    // Multicard olib tashlandi: to'lanmagan onlayn arizalar karta usuliga o'tkaziladi va mijozga karta ma'lumotlari yuboriladi
+    key: 'fix_multicard_pending_to_manual_v1',
+    async run() {
+      const pending = await prisma.order.findMany({
+        where: { status: 'PENDING', paymentMethod: 'multicard', receiptUrl: null },
+        select: { id: true },
+      });
+      if (!pending.length) return "Onlayn to'lov kutayotgan ariza yo'q";
+      await prisma.order.updateMany({ where: { id: { in: pending.map((o) => o.id) } }, data: { paymentMethod: 'manual' } });
+      // Bot ishga tushgach mijozlarga karta ma'lumotlari yuboriladi
+      setTimeout(async () => {
+        const Order = require('../models/Order');
+        const { notifyOrderCreated } = require('../controllers/botController');
+        for (const { id } of pending) {
+          const order = await Order.findById(id).catch(() => null);
+          if (order) await notifyOrderCreated(order).catch((e) => console.warn(`⚠️ #${id} ga xabar yuborilmadi:`, e.message));
+        }
+      }, 15000).unref();
+      return `${pending.length} ta onlayn ariza karta usuliga o'tkazildi: #${pending.map((o) => o.id).join(', #')}`;
+    },
+  },
 ];
 
 async function runOneTimeFixes() {
