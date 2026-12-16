@@ -17,9 +17,9 @@ import { useStore } from './store/StoreContext';
 import { storage } from './lib/storage';
 import { setBackButton, tgUser } from './lib/telegram';
 
-// Bir martalik ko'rib chiqish: 8823567005 ga onboarding yana bir marta ko'rsatiladi (mijozlarga ta'sir qilmaydi)
-const PREVIEW_USER = 8823567005;
-const PREVIEW_KEY = 'onboarding_preview_3';
+// Bir martalik ko'rib chiqish: Fatimaga (816069987) onboarding yana bir marta ko'rsatiladi (mijozlarga ta'sir qilmaydi)
+const PREVIEW_USER = 816069987;
+const PREVIEW_KEY = 'onboarding_preview_fatima_1';
 const ownerPreview = () => tgUser()?.id === PREVIEW_USER && !storage.get(PREVIEW_KEY, false);
 
 const SCREENS = { home: Home, courses: Catalog, cart: Cart, results: Results, profile: Profile };
