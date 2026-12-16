@@ -407,7 +407,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .pay-card-top span { display: inline-flex; align-items: center; gap: 6px; }
 .pay-card-top small { opacity: .85; }
 .pay-number { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; margin-top: 22px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.18); color: #fff; }
-.pay-number b { font-size: 21px; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; }
+.pay-number b { flex: 1; min-width: 0; white-space: nowrap; text-align: center; font-size: clamp(14px, 4.9vw, 21px); letter-spacing: .6px; font-variant-numeric: tabular-nums; }
 .pay-holder { margin-top: 8px; font-weight: 700; font-size: 14px; letter-spacing: .6px; text-transform: uppercase; opacity: .95; }
 .pay-amount { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,.45); color: #fff; }
 .pay-amount span { font-size: 13px; opacity: .9; }
