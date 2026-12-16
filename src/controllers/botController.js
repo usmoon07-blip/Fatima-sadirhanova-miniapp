@@ -136,7 +136,12 @@ const botController = {
     if (isOwner(ctx.from.id)) {
       const replied = ctx.message.reply_to_message;
       const m = (replied?.text || replied?.caption || '').match(/ID:\s*(\d+)/);
-      if (!m) return botController.start(ctx);
+      if (!m) {
+        return ctx.reply(
+          "ℹ️ Bu xabar hech kimga yuborilmadi.\n\nMijozga javob berish uchun uning savoli ustiga bosib turing (yoki chapga suring) → <b>«Javob berish» (Reply)</b> ni tanlang va shundan keyin yozing.",
+          { parse_mode: 'HTML' },
+        );
+      }
       const target = await User.findByTelegramId(m[1]);
       const lang = langOf(target);
       try {
