@@ -47,6 +47,11 @@ const config = {
 
 };
 
+// Mijoz imkoniyatlari (standart qiymat). Asosiy boshqaruv: Admin Panel → Sozlamalar → «Mijoz imkoniyatlari»
+config.features = {
+  questions: (process.env.FEATURE_QUESTIONS || 'off').trim().toLowerCase() === 'on',
+  reviews: (process.env.FEATURE_REVIEWS || 'off').trim().toLowerCase() === 'on',
+};
 config.webAppIsHttps = config.bot.webAppUrl.startsWith('https://');
 
 module.exports = config;
