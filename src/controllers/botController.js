@@ -51,21 +51,15 @@ function welcomeText(name) {
     '',
     "Fatima Sadirkhanova qandolatchilik kurslariga xush kelibsiz! 🌸 Darsga yozilish uchun quyidagi «Ochish» tugmasini bosing.",
     '',
-    "Savollaringiz bo'lsa, shu yerga yozib qoldiring — albatta javob beramiz. 💬",
-    '',
     '',
     `🇷🇺 <b>Здравствуйте, ${n}!</b> 👋`,
     '',
     'Добро пожаловать на кондитерские курсы Фатимы Садирхановой! 🌸 Чтобы записаться на урок, нажмите кнопку «Открыть» ниже.',
     '',
-    'Если у вас есть вопросы, напишите их сюда — мы обязательно ответим. 💬',
-    '',
     '',
     `🇬🇧 <b>Hello, ${n}!</b> 👋`,
     '',
     "Welcome to Fatima Sadirkhanova's pastry courses! 🌸 To sign up for a lesson, tap the «Open» button below.",
-    '',
-    "If you have any questions, write them here — we'll be sure to reply. 💬",
     '',
     '',
     '🌐 <b>Tilni tanlang / Выберите язык / Choose language</b> 👇',
@@ -153,6 +147,8 @@ const botController = {
     }
     const user = await User.upsertFromTelegram(ctx.from);
     const lang = langOf(user, ctx.from);
+    // Savol qabul qilish o'chirilgan: mijozni kursga yozilishga yo'naltiramiz
+    if (!config.features.questions) return ctx.reply(t(lang, 'onlyEnroll'), { reply_markup: appKeyboard(lang) });
     if (!config.bot.ownerIds.length) return ctx.reply(t(lang, 'supportSent'), { reply_markup: appKeyboard(lang) });
     const who = [fullName(user), user.username ? `@${user.username}` : '', user.phone || ''].filter(Boolean).join(' · ');
     await toOwner([
@@ -422,7 +418,7 @@ async function notifyOrderStatus(order) {
     }
     if (oneTime) lines.push('', t(lang, 'oneTimeNote'));
     if (!anyLink) lines.push('', t(lang, 'curatorWillSend'));
-    lines.push('', t(lang, 'leaveReview'));
+    if (config.features.reviews) lines.push('', t(lang, 'leaveReview'));
     if (config.webAppIsHttps) kb.webApp('Mini App', config.bot.webAppUrl);
     await bot.api.sendMessage(chatId, lines.join('\n'), { parse_mode: 'HTML', reply_markup: kb });
   } else if (order.status === 'CANCELLED') {

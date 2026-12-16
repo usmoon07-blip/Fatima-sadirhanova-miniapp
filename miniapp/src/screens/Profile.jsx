@@ -68,6 +68,7 @@ function OrderCard({ order }) {
 
 export default function Profile() {
   const { me, orders, config, openReview, setTab, t, loc, lang, setLang } = useStore();
+  const reviewsOn = Boolean(config?.features?.reviews);
   const tu = tgUser();
   const name = [me.user?.firstName || tu?.first_name, me.user?.lastName || tu?.last_name].filter(Boolean).join(' ') || t('guest');
   const username = me.user?.username || tu?.username;
@@ -100,9 +101,11 @@ export default function Profile() {
                 <b>{loc(c, 'title')}</b>
                 <div className="my-course-actions">
                   <AccessButton courseId={c.id} size="xs" />
-                  <button type="button" className="btn btn-soft btn-xs" onClick={() => openReview(c.id)}>
-                    <MessageSquareHeart size={14} /> {reviewed ? t('myReview') : t('leaveReview')}
-                  </button>
+                  {reviewsOn && (
+                    <button type="button" className="btn btn-soft btn-xs" onClick={() => openReview(c.id)}>
+                      <MessageSquareHeart size={14} /> {reviewed ? t('myReview') : t('leaveReview')}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

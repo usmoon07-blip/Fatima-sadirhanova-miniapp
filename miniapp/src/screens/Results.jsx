@@ -25,7 +25,8 @@ function Lightbox({ result, onClose }) {
 }
 
 export default function Results() {
-  const { catalog, me, openReview, setTab, t } = useStore();
+  const { catalog, me, openReview, setTab, t, config } = useStore();
+  const reviewsOn = Boolean(config?.features?.reviews);
   const [view, setView] = useState('works');
   const [reviews, setReviews] = useState(catalog.reviews);
   const [open, setOpen] = useState(null);
@@ -41,12 +42,12 @@ export default function Results() {
     <div className="page">
       <PageTitle title={t('resultsTitle')} subtitle={t('resultsSub')} />
 
-      <div className="segmented">
+      {reviewsOn && <div className="segmented">
         <button type="button" className={view === 'works' ? 'on' : ''} onClick={() => setView('works')}>{t('works')}</button>
         <button type="button" className={view === 'reviews' ? 'on' : ''} onClick={() => setView('reviews')}>
           {t('reviews')} {reviews.length > 0 && <small>{reviews.length}</small>}
         </button>
-      </div>
+      </div>}
 
       {view === 'works' && (
         catalog.results.length ? (
@@ -70,7 +71,7 @@ export default function Results() {
         )
       )}
 
-      {view === 'reviews' && (
+      {reviewsOn && view === 'reviews' && (
         <>
           <div className="review-cta">
             {reviews.length > 0 && (

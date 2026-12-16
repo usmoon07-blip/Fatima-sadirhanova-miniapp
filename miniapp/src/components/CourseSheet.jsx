@@ -28,7 +28,8 @@ export function ReviewItem({ review, showCourse = false }) {
 }
 
 export default function CourseSheet() {
-  const { courseId, openCourse, courseMap, cart, me, addToCart, setTab, openReview, t, loc, money } = useStore();
+  const { courseId, openCourse, courseMap, cart, me, addToCart, setTab, openReview, t, loc, money, config } = useStore();
+  const reviewsOn = Boolean(config?.features?.reviews);
   const course = courseMap.get(courseId);
   const [reviews, setReviews] = useState(null);
 
@@ -81,7 +82,7 @@ export default function CourseSheet() {
       <div className="sheet-pad">
         <span className="eyebrow">{loc(course, 'category')}</span>
         <h2 className="serif sheet-h2">{title}</h2>
-        <div className="sheet-rating">
+        {(course.rating || reviewsOn) && <div className="sheet-rating">
           {course.rating ? (
             <>
               <Stars value={course.rating} />
@@ -89,7 +90,7 @@ export default function CourseSheet() {
               <span>· {t('reviewsCount', { n: course.reviewsCount })}</span>
             </>
           ) : <span>{t('noReviews')}</span>}
-        </div>
+        </div>}
 
         <div className="info-chips">
           {duration && <span><Clock3 size={15} /> {duration}</span>}
@@ -113,7 +114,7 @@ export default function CourseSheet() {
           </section>
         )}
 
-        <section className="sheet-section">
+        {reviewsOn && <section className="sheet-section">
           <div className="section-row">
             <h4>{t('studentReviews')}</h4>
             {owned && (
@@ -125,7 +126,7 @@ export default function CourseSheet() {
           {reviews == null && <div className="skeleton-line" />}
           {reviews?.length === 0 && <p className="muted small">{t('firstReview')}</p>}
           {reviews?.map((r) => <ReviewItem key={r.id} review={r} />)}
-        </section>
+        </section>}
       </div>
     </BottomSheet>
   );

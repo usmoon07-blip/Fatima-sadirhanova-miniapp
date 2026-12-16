@@ -67,8 +67,18 @@ config.multicard = {
 };
 // To'lov usuli: hozircha qo'lda (karta raqamiga o'tkazma + chek, egasi tasdiqlaydi).
 // Multicard'ni yoqish uchun Render'da PAYMENTS_MODE=multicard qo'ying (kalitlar ham bo'lishi kerak).
+// Mijoz imkoniyatlari: hozircha faqat kursga ariza. Qayta yoqish: Render'da FEATURE_QUESTIONS=on / FEATURE_REVIEWS=on
+config.features = {
+  questions: (process.env.FEATURE_QUESTIONS || 'off').trim().toLowerCase() === 'on',
+  reviews: (process.env.FEATURE_REVIEWS || 'off').trim().toLowerCase() === 'on',
+};
 config.paymentsMode = (process.env.PAYMENTS_MODE || 'manual').trim().toLowerCase();
-config.multicard.enabled = config.paymentsMode === 'multicard'
+config.multicard.enabled = // Mijoz imkoniyatlari: hozircha faqat kursga ariza. Qayta yoqish: Render'da FEATURE_QUESTIONS=on / FEATURE_REVIEWS=on
+config.features = {
+  questions: (process.env.FEATURE_QUESTIONS || 'off').trim().toLowerCase() === 'on',
+  reviews: (process.env.FEATURE_REVIEWS || 'off').trim().toLowerCase() === 'on',
+};
+config.paymentsMode === 'multicard'
   && Boolean(config.multicard.applicationId && config.multicard.secret && config.multicard.storeId);
 
 config.webAppIsHttps = config.bot.webAppUrl.startsWith('https://');
