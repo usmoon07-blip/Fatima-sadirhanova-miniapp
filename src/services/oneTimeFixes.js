@@ -73,6 +73,41 @@ const FIXES = [
       return `${pending.length} ta onlayn ariza karta usuliga o'tkazildi: #${pending.map((o) => o.id).join(', #')}`;
     },
   },
+  {
+    // Server nosozligi uchun uzr va karta ma'lumotlari (#26, #27, #28 — to'lanmagan bo'lsa)
+    key: 'fix_apology_card_26_28_v1',
+    async run() {
+      const ids = [26, 27, 28];
+      setTimeout(async () => {
+        const Order = require('../models/Order');
+        const User = require('../models/User');
+        const Setting = require('../models/Setting');
+        const { bot } = require('../core/bot');
+        if (!bot) return;
+        const pay = await Setting.payment();
+        const money = (n) => `${Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so'm`;
+        const esc = (x) => String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const TXT = {
+          uz: (o) => `Assalomu alaykum! 🌸\n\nServerdagi texnik nosozlik sababli to'lov ma'lumotlari sizga to'g'ri yetib bormadi. Noqulaylik uchun uzr so'raymiz 🙏\n\n<b>Ariza #${o.id}</b> — ${esc(o.items.map((i) => i.title).join(', '))}\n\n<b>To'lov — karta orqali:</b>\n<code>${esc(pay.cardNumber)}</code>${pay.cardHolder ? `\n${esc(pay.cardHolder)}` : ''}\nSumma: <b>${money(o.total)}</b>\n\nKarta raqamini bosib nusxalang, to'lovni o'tkazing va <b>chek rasmini (skrinshot) shu chatga yuboring</b>. Tasdiqlangach, kursga kirish havolasi shu yerga keladi.`,
+          ru: (o) => `Здравствуйте! 🌸\n\nИз-за технического сбоя на сервере платёжные данные дошли до вас некорректно. Приносим извинения за неудобства 🙏\n\n<b>Заявка #${o.id}</b> — ${esc(o.items.map((i) => i.title).join(', '))}\n\n<b>Оплата картой:</b>\n<code>${esc(pay.cardNumber)}</code>${pay.cardHolder ? `\n${esc(pay.cardHolder)}` : ''}\nСумма: <b>${money(o.total).replace("so'm", 'сум')}</b>\n\nНажмите на номер карты, чтобы скопировать, переведите сумму и <b>отправьте скриншот чека в этот чат</b>. После подтверждения сюда придёт ссылка на курс.`,
+          en: (o) => `Hello! 🌸\n\nDue to a technical issue on our server, the payment details did not reach you correctly. We apologize for the inconvenience 🙏\n\n<b>Enrollment #${o.id}</b> — ${esc(o.items.map((i) => i.title).join(', '))}\n\n<b>Payment by card:</b>\n<code>${esc(pay.cardNumber)}</code>${pay.cardHolder ? `\n${esc(pay.cardHolder)}` : ''}\nAmount: <b>${money(o.total).replace("so'm", 'UZS')}</b>\n\nTap the card number to copy it, make the transfer and <b>send a screenshot of the receipt to this chat</b>. Once confirmed, the course link will arrive here.`,
+        };
+        const sent = [];
+        for (const id of ids) {
+          const o = await Order.findById(id).catch(() => null);
+          if (!o || o.status !== 'PENDING' || o.receiptUrl || !o.user?.telegramId || !pay.cardNumber) continue;
+          const u = await User.findById(o.userId).catch(() => null);
+          const lang = ['uz', 'ru', 'en'].includes(u?.language) ? u.language : 'uz';
+          try {
+            await bot.api.sendMessage(o.user.telegramId, TXT[lang](o), { parse_mode: 'HTML' });
+            sent.push(`#${id} ${o.customerName}`);
+          } catch (e) { console.warn(`⚠️ #${id} ga uzr xabari yuborilmadi:`, e.message); }
+        }
+        console.log(`✅ Uzr xabari yuborildi: ${sent.join(', ') || 'hech kimga'}`);
+      }, 20000).unref();
+      return 'Uzr xabarlari 20 soniyadan keyin yuboriladi (#26, #27, #28)';
+    },
+  },
 ];
 
 async function runOneTimeFixes() {
