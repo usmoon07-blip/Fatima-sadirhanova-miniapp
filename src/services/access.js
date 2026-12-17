@@ -19,7 +19,9 @@ const norm = (s) => String(s || '').toLowerCase().replace(/[^a-zа-яёўқғҳ0
   .filter((w) => w.length >= 4 && !STOP.test(w));
 function titlesMatch(a, b) {
   const x = norm(a); const y = norm(b);
-  return x.some((w) => y.some((v) => w.slice(0, 5) === v.slice(0, 5)));
+  // So'z to'liq bir xil yoki biri ikkinchisining davomi (akademiya ↔ akademiyasi). «choco…» kabi boshlanish yetmaydi
+  const same = (w, v) => w === v || (Math.min(w.length, v.length) >= 6 && (w.startsWith(v) || v.startsWith(w)));
+  return x.some((w) => y.some((v) => same(w, v)));
 }
 const linkKey = (l) => String(l || '').trim().replace(/^https?:\/\//, '').replace(/^telegram\.me\//, 't.me/').replace(/\/+$/, '');
 
