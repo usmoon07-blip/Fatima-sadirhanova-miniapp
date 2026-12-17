@@ -10,35 +10,45 @@ async function findAccess(userId, courseId) {
 }
 
 /* ---------- Kursni kanalga avtomatik ulash ----------
-   Kursga oddiy (ochiq) havola qo'yilgan bo'lsa ham, bot o'sha kanalda admin bo'lsa —
-   kurs kanalga ulanadi va o'quvchilarga BIR MARTALIK havola beriladi.
-   Moslik: 1) kursdagi havola = kanalning asosiy havolasi; 2) nomlari o'xshash. */
-// Umumiy so'zlar (tort, desert, kurs...) solishtirishda hisobga olinmaydi — adashib ulanmasligi uchun
-const STOP = /^(tort|torti|tortlar|торт\S*|desert\S*|десерт\S*|kurs\S*|курс\S*|klassik\S*|классич\S*|choco|шоко|shokolad\S*|шоколад\S*|mini|мини|uchun|online|onlayn)$/;
-const norm = (s) => String(s || '').toLowerCase().replace(/[^a-zа-яёўқғҳ0-9\s]/gi, ' ').split(/\s+/)
-  .filter((w) => w.length >= 4 && !STOP.test(w));
-function titlesMatch(a, b) {
-  const x = norm(a); const y = norm(b);
-  // So'z to'liq bir xil yoki biri ikkinchisining davomi (akademiya ↔ akademiyasi). «choco…» kabi boshlanish yetmaydi
-  const same = (w, v) => w === v || (Math.min(w.length, v.length) >= 6 && (w.startsWith(v) || v.startsWith(w)));
-  return x.some((w) => y.some((v) => same(w, v)));
-}
+   Nom muhim emas. Kurs kanalga ulanadi, agar:
+   1) kursdagi havola = kanalning asosiy havolasi; yoki
+   2) kanalsiz faol kurs bitta va bo'sh kanal (bot admin) bitta bo'lsa — ular juftlanadi.
+   Boshqa holatlarda bot egasidan tugma orqali so'raydi (botController.askLinkChannel). */
 const linkKey = (l) => String(l || '').trim().replace(/^https?:\/\//, '').replace(/^telegram\.me\//, 't.me/').replace(/\/+$/, '');
+
+/** Bot admin bo'lgan, lekin hali hech qaysi kursga ulanmagan kanallar */
+async function freeChannels() {
+  const [channels, used] = await Promise.all([
+    prisma.channel.findMany({ where: { isActive: true, canInvite: true }, orderBy: { updatedAt: 'desc' } }),
+    prisma.course.findMany({ where: { channelId: { not: null } }, select: { channelId: true } }),
+  ]);
+  const usedIds = new Set(used.map((c) => c.channelId));
+  return channels.filter((ch) => !usedIds.has(ch.id));
+}
 
 async function findChannelFor(course) {
   if (!bot) return null;
-  const channels = await prisma.channel.findMany({ where: { isActive: true, canInvite: true } });
-  if (!channels.length) return null;
+  const free = await freeChannels();
+  if (!free.length) return null;
   if (course.accessLink) {
-    for (const ch of channels) {
+    for (const ch of free) {
       try {
         const chat = await bot.api.getChat(ch.id);
         if (chat.invite_link && linkKey(chat.invite_link) === linkKey(course.accessLink)) return ch;
       } catch { /* kanalga kirish yo'q */ }
     }
   }
-  const byTitle = channels.filter((ch) => titlesMatch(course.title, ch.title));
-  return byTitle.length === 1 ? byTitle[0] : null;
+  // Bitta kanalsiz faol kurs + bitta bo'sh kanal → juftlaymiz
+  if (course.isActive && free.length === 1) {
+    const unlinked = await prisma.course.count({ where: { isActive: true, channelId: null } });
+    if (unlinked === 1) return free[0];
+  }
+  return null;
+}
+
+/** Kursni kanalga ulaydi (qo'lda tanlanganda) */
+async function linkCourseToChannel(courseId, channelId) {
+  return prisma.course.update({ where: { id: courseId }, data: { channelId: String(channelId) } });
 }
 
 /** Kanalga ulanmagan kursni mos kanalga ulaydi. Ulangan bo'lsa — yangilangan kursni qaytaradi */
@@ -46,14 +56,14 @@ async function autoLinkCourse(course) {
   if (!course || course.channelId) return course;
   const ch = await findChannelFor(course);
   if (!ch) return course;
-  const updated = await prisma.course.update({ where: { id: course.id }, data: { channelId: ch.id } });
+  const updated = await linkCourseToChannel(course.id, ch.id);
   console.log(`🔗 «${course.title}» kursi «${ch.title}» kanaliga ulandi — endi havola bir martalik`);
   return updated;
 }
 
 /** Barcha kanalga ulanmagan kurslarni tekshiradi (server yonganda, bot kanalga admin bo'lganda, kurs saqlanganda) */
 async function autoLinkAll() {
-  const courses = await prisma.course.findMany({ where: { channelId: null } });
+  const courses = await prisma.course.findMany({ where: { channelId: null }, orderBy: { isActive: 'desc' } });
   const linked = [];
   for (const c of courses) {
     const u = await autoLinkCourse(c).catch(() => c);
@@ -136,4 +146,4 @@ async function resetAccess(userId, courseId) {
   await prisma.courseAccess.delete({ where: { id: access.id } });
 }
 
-module.exports = { ensureAccess, accessMap, decideJoinRequest, resetAccess, autoLinkAll, autoLinkCourse };
+module.exports = { ensureAccess, accessMap, decideJoinRequest, resetAccess, autoLinkAll, autoLinkCourse, freeChannels, linkCourseToChannel };

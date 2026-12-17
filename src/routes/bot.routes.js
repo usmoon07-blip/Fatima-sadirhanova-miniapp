@@ -36,6 +36,7 @@ function registerBotRoutes(bot) {
   bot.command(['til', 'lang', 'language'], botController.chooseLanguage);
   bot.callbackQuery(/^lang:(uz|ru|en)$/, botController.setLanguage);
   bot.callbackQuery(/^ord:(PAID|CANCELLED):(\d+)$/, botController.ownerOrderAction);
+  bot.callbackQuery(/^lnk:(\d+):(-?\d+)$/, botController.ownerLinkChannel);
   bot.on('my_chat_member', botController.myChatMember);
   bot.on('chat_join_request', botController.joinRequest);
   bot.on('message:contact', botController.contact);

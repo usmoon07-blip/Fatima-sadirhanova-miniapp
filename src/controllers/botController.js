@@ -8,7 +8,7 @@ const Course = require('../models/Course');
 const Setting = require('../models/Setting');
 const Upload = require('../models/Upload');
 const Channel = require('../models/Channel');
-const { ensureAccess, decideJoinRequest, autoLinkAll } = require('../services/access');
+const { ensureAccess, decideJoinRequest, autoLinkAll, freeChannels, linkCourseToChannel } = require('../services/access');
 const { money, escapeHtml, fullName } = require('../utils/format');
 const { t, loc, normalizeLang } = require('../utils/i18n');
 
@@ -225,6 +225,19 @@ const botController = {
     return undefined;
   },
 
+  /** Egasi kanalni kursga ulaydi (askLinkChannel tugmasi) */
+  async ownerLinkChannel(ctx) {
+    if (!isOwner(ctx.from.id)) return ctx.answerCallbackQuery({ text: "Ruxsat yo'q", show_alert: true });
+    const [, courseId, channelId] = ctx.match;
+    const ch = await prisma.channel.findUnique({ where: { id: channelId } });
+    if (!ch || !ch.canInvite) return ctx.answerCallbackQuery({ text: "Bot bu kanalda admin emas", show_alert: true });
+    const course = await linkCourseToChannel(Number(courseId), channelId);
+    await ctx.answerCallbackQuery({ text: '✅ Ulandi' });
+    await ctx.editMessageText(`✅ «${escapeHtml(course.title)}» kursi «${escapeHtml(ch.title)}» kanaliga ulandi.\nEndi o'quvchilarga faqat bir martalik havola yuboriladi.`, { parse_mode: 'HTML' }).catch(() => {});
+    deliverPendingAccess(course).catch(() => {});
+    return undefined;
+  },
+
   /** Egasi Telegram'dan arizani tasdiqlaydi / bekor qiladi */
   async ownerOrderAction(ctx) {
     if (!isOwner(ctx.from.id)) return ctx.answerCallbackQuery({ text: "Ruxsat yo'q", show_alert: true });
@@ -258,9 +271,12 @@ const botController = {
     if (isAdmin && canInvite) {
       const linked = await autoLinkAll().catch(() => []);
       for (const c of linked) await deliverPendingAccess(c).catch(() => {});
-      await toOwner(linked.length
-        ? `Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi va avtomatik ulandi: <b>${linked.map((c) => escapeHtml(c.title)).join(', ')}</b>.\n\nEndi bu kurs o'quvchilariga faqat bir martalik havola yuboriladi.`
-        : `Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi.\n\nKurs avtomatik topilmadi — Admin Panel → Kurslar → kursni tahrirlab, «Yopiq kanal» maydonida shu kanalni tanlang.`);
+      const mine = linked.filter((c) => c.channelId === String(chat.id));
+      if (mine.length) {
+        await toOwner(`Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi va <b>${mine.map((c) => escapeHtml(c.title)).join(', ')}</b> kursiga ulandi.\n\nEndi bu kurs o'quvchilariga faqat bir martalik havola yuboriladi.`);
+      } else {
+        await askLinkChannel(String(chat.id), chat.title);
+      }
     } else if (isAdmin) {
       await toOwner(`Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi, lekin <b>«Foydalanuvchilarni qo'shish / Invite users via link»</b> huquqi berilmagan. Kanal sozlamalarida shu huquqni yoqing.`);
     } else if (m.status === 'left' || m.status === 'kicked') {
@@ -341,6 +357,20 @@ async function notifyReceiptReceived(order, imageBuffer) {
     .catch((e) => console.warn(`⚠️  Egaga (${id}) chek yuborilmadi (botga /start bosganmi?):`, e.message))));
 }
 
+/** Egadan so'raydi: bu kanalni qaysi kursga ulash kerak (kurslar tugma bo'lib chiqadi) */
+async function askLinkChannel(channelId, title) {
+  const courses = await prisma.course.findMany({ where: { channelId: null }, orderBy: [{ isActive: 'desc' }, { sortOrder: 'asc' }], take: 24 });
+  if (!courses.length) {
+    return toOwner(`Bot «${escapeHtml(title)}» kanaliga admin qilindi.\n\nKanalsiz kurs yo'q — yangi kurs qo'shsangiz, shu kanalga ulab beraman.`);
+  }
+  const kb = new InlineKeyboard();
+  courses.forEach((c, i) => {
+    kb.text(`${c.isActive ? '' : '🙈 '}${c.title}`.slice(0, 40), `lnk:${c.id}:${channelId}`);
+    if (i % 2 === 1) kb.row();
+  });
+  return toOwner(`Bot «${escapeHtml(title)}» kanaliga admin qilindi.\n\n<b>Bu kanal qaysi kursniki?</b> Kursni tanlang — o'quvchilarga shu kanalga bir martalik havola yuboriladi:`, { reply_markup: kb });
+}
+
 /** Kurs kanalga ulanganda: to'lagan, lekin hali havola olmagan o'quvchilarga bir martalik havola yuboradi */
 async function deliverPendingAccess(course) {
   if (!bot || !course?.channelId) return 0;
@@ -387,7 +417,15 @@ async function notifyOrderStatus(order) {
       try {
         const access = await ensureAccess(user, c);
         if (!access?.link && !access?.used) {
-          await toOwner(`⚠️ «${escapeHtml(c.title)}» kursi kanalga ulanmagan — o'quvchiga havola hali yuborilmadi.\nBotni shu kurs kanaliga <b>admin</b> qiling («Havola orqali taklif qilish» ruxsati bilan) — kurs o'zi ulanadi va to'lagan o'quvchilarga bir martalik havola avtomatik ketadi.`);
+          const free = await freeChannels().catch(() => []);
+          const kb = new InlineKeyboard();
+          free.slice(0, 10).forEach((ch) => kb.text(ch.title.slice(0, 40), `lnk:${c.id}:${ch.id}`).row());
+          await toOwner(
+            `⚠️ «${escapeHtml(c.title)}» kursi kanalga ulanmagan — o'quvchiga havola hali yuborilmadi.\n\n${free.length
+              ? "Quyidagidan shu kursning kanalini tanlang — o'quvchiga bir martalik havola darhol ketadi:"
+              : "Botni shu kurs kanaliga <b>admin</b> qiling («Havola orqali taklif qilish» ruxsati bilan) — keyin kanalni tanlashni so'rayman."}`,
+            free.length ? { reply_markup: kb } : {},
+          );
         }
         if (access?.link) {
           kb.url(`${t(lang, 'joinBtn')}: ${loc(c, 'title', lang)}`.slice(0, 64), access.link).row();
@@ -410,5 +448,5 @@ async function notifyOrderStatus(order) {
 }
 
 module.exports = {
-  botController, notifyOrderCreated, notifyOrderStatus, notifyReceiptReceived, changeOrderStatus, setUserMenuButton, deliverPendingAccess,
+  botController, notifyOrderCreated, notifyOrderStatus, notifyReceiptReceived, changeOrderStatus, setUserMenuButton, deliverPendingAccess, askLinkChannel,
 };
