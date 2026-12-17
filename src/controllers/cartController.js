@@ -83,7 +83,6 @@ const cartController = {
         const a = accesses.get(c.id);
         let access = null;
         if (c.channelId) access = { protected: true, used: Boolean(a?.usedAt), ready: Boolean(a) };
-        else if (c.accessLink) access = { protected: false, link: c.accessLink };
         return {
           id: c.id, title: c.title, titleRu: c.titleRu, titleEn: c.titleEn, imageUrl: c.imageUrl, lessonsCount: c.lessonsCount, access,
         };

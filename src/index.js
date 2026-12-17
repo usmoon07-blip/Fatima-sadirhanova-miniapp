@@ -161,7 +161,12 @@ async function main() {
   // Kanalga ulanmagan kurslarni mos kanallarga avtomatik ulash (havola bir martalik bo'lishi uchun)
   setTimeout(() => {
     require('./services/access').autoLinkAll()
-      .then((l) => l.length && console.log(`🔗 Avtomatik ulandi: ${l.join(', ')}`))
+      .then(async (l) => {
+        if (!l.length) return;
+        console.log(`🔗 Avtomatik ulandi: ${l.map((c) => c.title).join(', ')}`);
+        const { deliverPendingAccess } = require('./controllers/botController');
+        for (const c of l) await deliverPendingAccess(c).catch(() => {});
+      })
       .catch((e) => console.warn('⚠️ Kurslarni kanalga ulab bo\'lmadi:', e.message));
   }, 5000).unref();
   keepAwake();

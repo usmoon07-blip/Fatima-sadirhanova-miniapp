@@ -57,7 +57,7 @@ async function autoLinkAll() {
   const linked = [];
   for (const c of courses) {
     const u = await autoLinkCourse(c).catch(() => c);
-    if (u.channelId) linked.push(u.title);
+    if (u.channelId) linked.push(u);
   }
   return linked;
 }
@@ -66,7 +66,8 @@ async function autoLinkAll() {
 async function ensureAccess(user, courseIn) {
   const course = courseIn.channelId ? courseIn : await autoLinkCourse(courseIn).catch(() => courseIn);
   if (!course.channelId) {
-    return course.accessLink ? { link: course.accessLink, used: false, legacy: true } : null;
+    // Ochiq (umumiy) havola o'quvchilarga hech qachon berilmaydi — faqat bir martalik. Kanal ulanmaguncha havola yo'q
+    return null;
   }
   let access = await findAccess(user.id, course.id);
   if (access && access.channelId === course.channelId && access.usedAt) {

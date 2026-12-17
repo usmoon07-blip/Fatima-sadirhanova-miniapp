@@ -27,7 +27,7 @@ const COURSE_FIELDS = [
 
   { type: 'heading', label: 'Kursga kirish (bir martalik havola)', hint: "Botni kanalga admin qiling va «Foydalanuvchilarni qo'shish (Invite users via link)» huquqini bering — kanal shu ro'yxatda paydo bo'ladi. To'lov tasdiqlanganda har bir o'quvchiga faqat o'zi uchun, 1 marta ishlaydigan havola yuboriladi." },
   { name: 'channelId', label: 'Yopiq kanal', type: 'select', options: 'channels', placeholder: '— Kanal tanlanmagan —', full: true },
-  { name: 'accessLink', label: "Ochiq havola (faqat kanal tanlanmagan bo'lsa — himoyasiz)", placeholder: 'https://t.me/+AbCdEf...', full: true },
+  { name: 'accessLink', label: "Kanal havolasi (botni shu kanalga admin qiling — kurs o'zi ulanadi)", placeholder: 'https://t.me/+AbCdEf...', full: true, hint: "O'quvchilarga bu havola emas, har biriga alohida BIR MARTALIK havola yuboriladi." },
 
   { type: 'heading', label: 'Rus tilida (ixtiyoriy)', hint: "Bo'sh qoldirsangiz, o'zbekcha matn ko'rsatiladi" },
   { name: 'titleRu', label: 'Название курса', full: true },
@@ -52,7 +52,7 @@ const COURSE_COLUMNS = [
   { key: 'imageUrl', label: '', type: 'image' },
   { key: 'title', label: 'Nomi', render: (c) => <><b>{c.title}</b><small>{c.category}{c.badge ? ` · ${c.badge}` : ''}</small></> },
   { key: 'price', label: 'Narx', render: (c) => <><b className="price-red">{money(c.price)}</b></> },
-  { key: 'channelId', label: 'Kirish', render: (c) => (c.channelId ? <span className="tag ok">Bir martalik</span> : c.accessLink ? <span className="tag warn">Ochiq havola</span> : <span className="muted">yo'q</span>) },
+  { key: 'channelId', label: 'Kirish', render: (c) => (c.channelId ? <span className="tag ok">Bir martalik</span> : c.accessLink ? <span className="tag warn">Bot admin emas</span> : <span className="muted">yo'q</span>) },
   { key: 'titleRu', label: 'RU / EN', render: (c) => `${c.titleRu ? '✓' : '—'} / ${c.titleEn ? '✓' : '—'}` },
 ];
 

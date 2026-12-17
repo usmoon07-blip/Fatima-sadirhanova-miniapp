@@ -167,8 +167,16 @@ const adminController = {
   // Kurs saqlanganda — bot admin bo'lgan mos kanalga avtomatik ulanadi (havola bir martalik bo'ladi)
   courses: {
     ...crud(Course),
-    create: async (req, res) => res.status(201).json(await autoLinkCourse(await Course.create(req.body))),
-    update: async (req, res) => res.json(await autoLinkCourse(await Course.update(req.id, req.body))),
+    create: async (req, res) => {
+      const c = await autoLinkCourse(await Course.create(req.body));
+      res.status(201).json(c);
+    },
+    update: async (req, res) => {
+      const c = await autoLinkCourse(await Course.update(req.id, req.body));
+      res.json(c);
+      // Kanalga ulangan bo'lsa — to'lagan, lekin havola olmagan o'quvchilarga bir martalik havola
+      if (c?.channelId) require('./botController').deliverPendingAccess(c).catch((e) => console.warn('⚠️ Havolalar yuborilmadi:', e.message));
+    },
   },
   results: crud(Result),
   stories: crud(Story),
