@@ -6,8 +6,10 @@ services:
     region: frankfurt
     plan: starter   # pullik ($7/oy) — uxlamaydi, limitga tushmaydi. FREE ga qaytarmang!
     # NODE_ENV=production da npm dev-paketlarni o'tkazib yuboradi — shuning uchun --include=dev
+    # npm test — QAT'IY QOIDALAR (bir martalik havola). Test o'tmasa, yangi versiya ishga tushmaydi
     buildCommand: >-
       npm install --include=dev &&
+      npm test &&
       npm --prefix admin install --include=dev &&
       npm --prefix admin run build &&
       npx prisma generate &&

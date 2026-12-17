@@ -18,7 +18,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node prisma/seed.js",
     "db:studio": "prisma studio",
-    "go": "node scripts/launch.js"
+    "go": "node scripts/launch.js",
+    "test": "node --test test/access.test.js"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
