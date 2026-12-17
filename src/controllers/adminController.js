@@ -1,4 +1,5 @@
 const multer = require('multer');
+const { autoLinkCourse } = require('../services/access');
 const { normalizeImage } = require('../services/imageConvert');
 const { z } = require('zod');
 const config = require('../config/default');
@@ -163,7 +164,12 @@ const adminController = {
     res.json({ ok: true });
   },
 
-  courses: crud(Course),
+  // Kurs saqlanganda — bot admin bo'lgan mos kanalga avtomatik ulanadi (havola bir martalik bo'ladi)
+  courses: {
+    ...crud(Course),
+    create: async (req, res) => res.status(201).json(await autoLinkCourse(await Course.create(req.body))),
+    update: async (req, res) => res.json(await autoLinkCourse(await Course.update(req.id, req.body))),
+  },
   results: crud(Result),
   stories: crud(Story),
 

@@ -158,6 +158,12 @@ async function main() {
     console.log(`🚀 API ishlayapti: port ${config.port}`);
   });
   await startBot();
+  // Kanalga ulanmagan kurslarni mos kanallarga avtomatik ulash (havola bir martalik bo'lishi uchun)
+  setTimeout(() => {
+    require('./services/access').autoLinkAll()
+      .then((l) => l.length && console.log(`🔗 Avtomatik ulandi: ${l.join(', ')}`))
+      .catch((e) => console.warn('⚠️ Kurslarni kanalga ulab bo\'lmadi:', e.message));
+  }, 5000).unref();
   keepAwake();
 
   const shutdown = async () => {

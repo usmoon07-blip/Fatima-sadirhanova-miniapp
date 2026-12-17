@@ -7,7 +7,7 @@ const Course = require('../models/Course');
 const Setting = require('../models/Setting');
 const Upload = require('../models/Upload');
 const Channel = require('../models/Channel');
-const { ensureAccess, decideJoinRequest } = require('../services/access');
+const { ensureAccess, decideJoinRequest, autoLinkAll } = require('../services/access');
 const { money, escapeHtml, fullName } = require('../utils/format');
 const { t, loc, normalizeLang } = require('../utils/i18n');
 
@@ -255,7 +255,10 @@ const botController = {
     const canInvite = isAdmin && Boolean(m.can_invite_users);
     await Channel.upsert({ id: chat.id, title: chat.title || String(chat.id), username: chat.username, canInvite, isActive: isAdmin });
     if (isAdmin && canInvite) {
-      await toOwner(`Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi.\n\nEndi Admin Panel → Kurslar → kursni tahrirlab, «Kanal» maydonida shu kanalni tanlang. Shundan keyin har bir o'quvchiga bir martalik havola yuboriladi.`);
+      const linked = await autoLinkAll().catch(() => []);
+      await toOwner(linked.length
+        ? `Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi va avtomatik ulandi: <b>${linked.map(escapeHtml).join(', ')}</b>.\n\nEndi bu kurs o'quvchilariga bir martalik havola yuboriladi.`
+        : `Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi.\n\nKurs avtomatik topilmadi — Admin Panel → Kurslar → kursni tahrirlab, «Yopiq kanal» maydonida shu kanalni tanlang.`);
     } else if (isAdmin) {
       await toOwner(`Bot «${escapeHtml(chat.title)}» kanaliga admin qilindi, lekin <b>«Foydalanuvchilarni qo'shish / Invite users via link»</b> huquqi berilmagan. Kanal sozlamalarida shu huquqni yoqing.`);
     } else if (m.status === 'left' || m.status === 'kicked') {
@@ -354,6 +357,9 @@ async function notifyOrderStatus(order) {
       lines.push(`• ${escapeHtml(loc(c, 'title', lang))}`);
       try {
         const access = await ensureAccess(user, c);
+        if (access?.legacy) {
+          await toOwner(`⚠️ «${escapeHtml(c.title)}» kursi kanalga ulanmagan — mijozga <b>oddiy (ochiq) havola</b> ketdi.\nBir martalik bo'lishi uchun botni shu kurs kanaliga admin qiling («Havola orqali taklif qilish» ruxsati bilan) — kurs o'zi ulanadi.`);
+        }
         if (access?.link) {
           kb.url(`${t(lang, 'joinBtn')}: ${loc(c, 'title', lang)}`.slice(0, 64), access.link).row();
           anyLink = true;

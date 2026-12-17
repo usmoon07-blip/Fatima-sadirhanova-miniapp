@@ -9,8 +9,60 @@ async function findAccess(userId, courseId) {
   return prisma.courseAccess.findUnique({ where: { userId_courseId: { userId, courseId } } });
 }
 
+/* ---------- Kursni kanalga avtomatik ulash ----------
+   Kursga oddiy (ochiq) havola qo'yilgan bo'lsa ham, bot o'sha kanalda admin bo'lsa —
+   kurs kanalga ulanadi va o'quvchilarga BIR MARTALIK havola beriladi.
+   Moslik: 1) kursdagi havola = kanalning asosiy havolasi; 2) nomlari o'xshash. */
+// Umumiy so'zlar (tort, desert, kurs...) solishtirishda hisobga olinmaydi — adashib ulanmasligi uchun
+const STOP = /^(tort|torti|tortlar|торт\S*|desert\S*|десерт\S*|kurs\S*|курс\S*|klassik\S*|классич\S*|choco|шоко|shokolad\S*|шоколад\S*|mini|мини|uchun|online|onlayn)$/;
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-zа-яёўқғҳ0-9\s]/gi, ' ').split(/\s+/)
+  .filter((w) => w.length >= 4 && !STOP.test(w));
+function titlesMatch(a, b) {
+  const x = norm(a); const y = norm(b);
+  return x.some((w) => y.some((v) => w.slice(0, 5) === v.slice(0, 5)));
+}
+const linkKey = (l) => String(l || '').trim().replace(/^https?:\/\//, '').replace(/^telegram\.me\//, 't.me/').replace(/\/+$/, '');
+
+async function findChannelFor(course) {
+  if (!bot) return null;
+  const channels = await prisma.channel.findMany({ where: { isActive: true, canInvite: true } });
+  if (!channels.length) return null;
+  if (course.accessLink) {
+    for (const ch of channels) {
+      try {
+        const chat = await bot.api.getChat(ch.id);
+        if (chat.invite_link && linkKey(chat.invite_link) === linkKey(course.accessLink)) return ch;
+      } catch { /* kanalga kirish yo'q */ }
+    }
+  }
+  const byTitle = channels.filter((ch) => titlesMatch(course.title, ch.title));
+  return byTitle.length === 1 ? byTitle[0] : null;
+}
+
+/** Kanalga ulanmagan kursni mos kanalga ulaydi. Ulangan bo'lsa — yangilangan kursni qaytaradi */
+async function autoLinkCourse(course) {
+  if (!course || course.channelId) return course;
+  const ch = await findChannelFor(course);
+  if (!ch) return course;
+  const updated = await prisma.course.update({ where: { id: course.id }, data: { channelId: ch.id } });
+  console.log(`🔗 «${course.title}» kursi «${ch.title}» kanaliga ulandi — endi havola bir martalik`);
+  return updated;
+}
+
+/** Barcha kanalga ulanmagan kurslarni tekshiradi (server yonganda, bot kanalga admin bo'lganda, kurs saqlanganda) */
+async function autoLinkAll() {
+  const courses = await prisma.course.findMany({ where: { channelId: null } });
+  const linked = [];
+  for (const c of courses) {
+    const u = await autoLinkCourse(c).catch(() => c);
+    if (u.channelId) linked.push(u.title);
+  }
+  return linked;
+}
+
 /** O'quvchi uchun kirish havolasini qaytaradi (bo'lmasa yaratadi). */
-async function ensureAccess(user, course) {
+async function ensureAccess(user, courseIn) {
+  const course = courseIn.channelId ? courseIn : await autoLinkCourse(courseIn).catch(() => courseIn);
   if (!course.channelId) {
     return course.accessLink ? { link: course.accessLink, used: false, legacy: true } : null;
   }
@@ -81,4 +133,4 @@ async function resetAccess(userId, courseId) {
   await prisma.courseAccess.delete({ where: { id: access.id } });
 }
 
-module.exports = { ensureAccess, accessMap, decideJoinRequest, resetAccess };
+module.exports = { ensureAccess, accessMap, decideJoinRequest, resetAccess, autoLinkAll, autoLinkCourse };
