@@ -35,3 +35,8 @@ deliverPendingAccess), `miniapp/src/components/AccessButton.jsx` (faqat `protect
 - Bot egalari: `OWNER_ID` (vergul bilan bir nechta).
 - Mijoz imkoniyatlari (savol, izoh) va Onboarding — Admin Panel'dan boshqariladi (Setting jadvali).
 - Maxfiy kalitlar (token, parol, baza) faqat `.env`/Render'da — gitga yozilmaydi.
+
+## Baza (Neon) trafigi
+- Neon bepul tarifida oyiga 5 GB trafik limiti bor; 2026-dekabrda limit tugab, baza to'xtadi → Launch tarifiga o'tkazildi.
+- Trafikni kamaytirish: rasmlar server xotirasida keshlanadi, katta rasmlar 1600px gacha kichraytiriladi,
+  Admin arizalar 30 soniyada va faqat ochiq sahifada yangilanadi. Bazaga ortiqcha so'rov qo'shmang.
