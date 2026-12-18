@@ -187,6 +187,7 @@ async function main() {
       .catch((e) => console.warn('⚠️ Kurslarni kanalga ulab bo\'lmadi:', e.message));
   }, 5000).unref();
   keepAwake();
+  require('./services/reminders').startReminders(bot);
 
   const shutdown = async () => {
     console.log("\n⏹  To'xtatilmoqda...");

@@ -9,6 +9,7 @@ const Setting = require('../models/Setting');
 const Upload = require('../models/Upload');
 const Channel = require('../models/Channel');
 const { ensureAccess, decideJoinRequest, autoLinkAll, freeChannels, linkCourseToChannel } = require('../services/access');
+const { normalizeImage } = require('../services/imageConvert');
 const { money, escapeHtml, fullName } = require('../utils/format');
 const { t, loc, normalizeLang } = require('../utils/i18n');
 
@@ -217,8 +218,10 @@ const botController = {
     const file = await ctx.api.getFile(fileInfo.file_id);
     const res = await fetch(`https://api.telegram.org/file/bot${config.bot.token}/${file.file_path}`);
     if (!res.ok) throw new Error(`Faylni yuklab bo'lmadi: ${res.status}`);
-    const data = Buffer.from(await res.arrayBuffer());
-    const mimeType = doc?.mime_type || 'image/jpeg';
+    const raw = Buffer.from(await res.arrayBuffer());
+    // Chek rasmi kichraytiriladi — bazada joy va trafik tejaladi
+    const { data, mimeType } = await normalizeImage(raw, doc?.mime_type || 'image/jpeg')
+      .catch(() => ({ data: raw, mimeType: doc?.mime_type || 'image/jpeg' }));
     const saved = await Upload.create({ mimeType, data });
     const updated = await Order.setReceipt(order.id, `/uploads/${saved.id}`);
     await notifyReceiptReceived(updated, data);
@@ -242,6 +245,14 @@ const botController = {
   async ownerOrderAction(ctx) {
     if (!isOwner(ctx.from.id)) return ctx.answerCallbackQuery({ text: "Ruxsat yo'q", show_alert: true });
     const [, status, id] = ctx.match;
+    const current = await Order.findById(Number(id));
+    if (!current) return ctx.answerCallbackQuery({ text: 'Ariza topilmadi', show_alert: true });
+    // Ikki egadan biri allaqachon bosgan bo'lsa — holat qayta o'zgartirilmaydi (to'lagan mijozga «bekor» ketmasin)
+    if (['PAID', 'CANCELLED'].includes(current.status)) {
+      const done = current.status === 'PAID' ? "allaqachon «To'landi» deb belgilangan" : 'allaqachon bekor qilingan';
+      await ctx.answerCallbackQuery({ text: `Ariza #${id} ${done}. O'zgartirish kerak bo'lsa — Admin Panel'dan.`, show_alert: true });
+      return ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+    }
     let order;
     try {
       order = await changeOrderStatus(Number(id), status);
@@ -250,7 +261,7 @@ const botController = {
     }
     if (!order) return ctx.answerCallbackQuery({ text: 'Ariza topilmadi', show_alert: true });
     await ctx.answerCallbackQuery({ text: status === 'PAID' ? "To'landi — kurs ochildi" : 'Bekor qilindi' });
-    const mark = status === 'PAID' ? "\n\n✅ To'landi deb belgilandi. Mijozga kursga kirish havolasi yuborildi." : '\n\n❌ Bekor qilindi.';
+    const mark = status === 'PAID' ? "\n\n✅ To'landi deb belgilandi. Mijozga xabar yuborildi." : '\n\n❌ Bekor qilindi.';
     const msg = ctx.callbackQuery.message;
     const edit = msg?.caption != null
       ? ctx.editMessageCaption({ caption: `${msg.caption}${mark}` })
