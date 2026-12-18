@@ -4,7 +4,7 @@ import { api, dateTime, fullName, money, STATUSES, STATUS_MAP } from '../api';
 import { isSoundReady, playSignal, unlockSound } from '../sound';
 
 const FILTERS = [{ id: 'ALL', label: 'Hammasi' }, ...STATUSES];
-const POLL_MS = 8000;
+const POLL_MS = 30000; // bazani band qilmaslik uchun 30 soniya, faqat sahifa ochiq turganda
 
 export default function Orders() {
   const [filter, setFilter] = useState('ALL');
@@ -55,7 +55,7 @@ export default function Orders() {
 
   useEffect(() => {
     load();
-    const t = setInterval(() => load(true), POLL_MS);
+    const t = setInterval(() => { if (document.visibilityState === 'visible') load(true); }, POLL_MS);
     return () => clearInterval(t);
   }, [load]);
 

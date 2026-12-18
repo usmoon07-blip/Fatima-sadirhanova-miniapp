@@ -62,15 +62,32 @@ app.use('/api', clientRoutes);
 app.use('/api', (req, res) => res.status(404).json({ message: "Bunday yo'l topilmadi" }));
 
 // Rasmlar: bazadan (yangi) yoki diskdan (eski, lokal)
+// Rasmlar xotirada saqlanadi: har bir rasm bazadan faqat BIR MARTA o'qiladi (baza trafigi tejaladi)
+const uploadCache = new Map();
+let uploadCacheBytes = 0;
+const UPLOAD_CACHE_MAX = 150 * 1024 * 1024;
 app.get('/uploads/:id', async (req, res, next) => {
   try {
     const id = req.params.id;
     if (/^[a-z0-9]{20,40}$/i.test(id)) {
-      const file = await Upload.findById(id);
+      let file = uploadCache.get(id);
+      if (!file) {
+        const row = await Upload.findById(id);
+        if (row) {
+          file = { mimeType: row.mimeType, data: Buffer.from(row.data) };
+          uploadCache.set(id, file);
+          uploadCacheBytes += file.data.length;
+          while (uploadCacheBytes > UPLOAD_CACHE_MAX && uploadCache.size > 1) {
+            const [oldId, old] = uploadCache.entries().next().value;
+            uploadCache.delete(oldId);
+            uploadCacheBytes -= old.data.length;
+          }
+        }
+      }
       if (file) {
         res.set('Content-Type', file.mimeType);
         res.set('Cache-Control', 'public, max-age=31536000, immutable');
-        return res.send(Buffer.from(file.data));
+        return res.send(file.data);
       }
     }
     return next();

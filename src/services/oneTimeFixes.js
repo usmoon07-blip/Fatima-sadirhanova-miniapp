@@ -108,6 +108,26 @@ const FIXES = [
       return 'Uzr xabarlari 20 soniyadan keyin yuboriladi (#26, #27, #28)';
     },
   },
+  {
+    // Bazadagi katta rasmlarni kichraytirish (baza trafigini kamaytirish uchun)
+    key: 'fix_shrink_uploads_v1',
+    async run() {
+      const { shrinkImage } = require('./imageConvert');
+      const rows = await prisma.upload.findMany({ select: { id: true, size: true } });
+      let n = 0; let saved = 0;
+      for (const r of rows) {
+        if ((r.size || 0) < 350 * 1024) continue;
+        const full = await prisma.upload.findUnique({ where: { id: r.id } });
+        const before = Buffer.from(full.data);
+        const out = await shrinkImage(before, full.mimeType);
+        if (out.data.length < before.length) {
+          await prisma.upload.update({ where: { id: r.id }, data: { data: out.data, mimeType: out.mimeType, size: out.data.length } });
+          n += 1; saved += before.length - out.data.length;
+        }
+      }
+      return `${n} ta rasm kichraytirildi, ${Math.round(saved / 1024 / 1024)} MB tejaldi`;
+    },
+  },
 ];
 
 async function runOneTimeFixes() {
